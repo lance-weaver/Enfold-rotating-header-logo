@@ -1,0 +1,63 @@
+{
+	"apiVersion": 2,
+	"name": "enfold-extras/book-a-tour",
+	"title": "Book a Tour",
+	"category": "widgets",
+	"icon": "tickets-alt",
+	"description": "A booking box with an image, short text, price, and a Book a Tour button.",
+	"keywords": ["tour", "booking", "enfold"],
+	"textdomain": "enfold-rotating-header-logo",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Book a Tour"
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"price": {
+			"type": "string",
+			"default": ""
+		},
+		"duration": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "Book a Tour"
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": "https://tours.utahgeology.com/"
+		},
+		"fareharborUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "number",
+			"default": 0
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"tours": {
+			"type": "array",
+			"default": []
+		},
+		"theme": {
+			"type": "string",
+			"default": "light"
+		}
+	}
+}

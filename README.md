@@ -1,75 +1,220 @@
-# Enfold Rotating Header Logo
+# Enfold Extras
 
-A small WordPress plugin by **Lance Weaver** that randomly swaps the header logo on the [Enfold theme](https://kriesi.at/themes/enfold/) between a set of 2–5 images on every page load.
+A small WordPress plugin by **Lance Weaver** for the [Enfold theme](https://kriesi.at/themes/enfold/). It still rotates the header logo, and it can also place a Book a Tour box and a Combo Posts list in the sidebar.
 
-Built as a standalone plugin (not a child theme) so it survives Enfold theme updates untouched.
+The plugin folder and main file are still `enfold-rotating-header-logo`, so an existing install updates in place. Settings stay in the database.
 
-Repo: https://github.com/lance-weaver/Enfold-rotating-header-logo (public)
+Repo: https://github.com/lance-weaver/Enfold-rotating-header-logo
 
-## What it does
+## What it includes
 
-- Adds a **Settings → Rotating Logo** admin page where you pick 2–5 images from the WordPress Media Library.
-- Adds a **Settings** link directly on the Plugins list page next to Activate/Deactivate.
-- On the front end, a small script randomly selects one of those images and swaps it into Enfold's header logo element (`.logo.avia-standard-logo img`) after the page loads.
-- The swap happens **client-side, in the visitor's browser** — not on the server. This means it works correctly even if the site uses full-page caching (e.g. a caching plugin, or a host's built-in cache like Hostinger's LiteSpeed cache): every visitor gets a fresh random pick regardless of whether the underlying HTML was served from cache.
-- Responsive image attributes (`srcset`, `sizes`, `width`, `height`, `alt`) are generated from each image's real WordPress attachment metadata, so retina/responsive behavior is preserved for whichever logo is chosen.
-- **Fallback behavior:** if fewer than 2 logos are selected, or if anything goes wrong while building the logo list, the plugin does nothing at all — Enfold's own normally-configured logo (from Enfold's Theme Options) is left completely untouched. The settings page shows a clear "Active" / "Inactive" status line, and if an error occurred it's shown at the top of the settings page with a note to fix it in the GitHub repo and re-upload, plus a "Dismiss" button.
+- **Rotating logo** — the original behavior, unchanged. Settings → Enfold Extras still picks 2–5 images, and the visitor’s browser swaps one into `.logo.avia-standard-logo img` on each page view. That swap is client-side, so full-page caching still serves the same HTML.
+- **Book a Tour** — a classic widget, the `[book_a_tour]` shortcode, and a Book a Tour block.
+- **Combo Posts** — a replacement for Enfold’s Combo widget (popular, recent, comments, tags), plus a standalone embed for static HTML sites.
 
-### Known tradeoff
+Each widget can be switched off under **Settings → Enfold Extras**. Turning a widget off removes it from Appearance → Widgets. Its shortcode or block then renders nothing. Logo rotation does not depend on those switches.
 
-Because the swap happens after the page loads, there's a brief flash of the site's default/configured Enfold logo before the script replaces it. This is normally not very noticeable, but it's an inherent tradeoff of doing the swap client-side (which is what makes it cache-proof).
+## Rotating logo
+
+- Pick 2–5 images from the Media Library.
+- The Plugins list has a Settings link next to Activate/Deactivate.
+- Responsive `srcset`, `sizes`, `width`, `height`, and `alt` come from each image’s attachment data.
+- If fewer than 2 logos are selected, or if building the list throws, the plugin enqueues nothing. Enfold’s own logo stays as it is. The settings page shows Active or Inactive, and a front-end error is shown there with a Dismiss button.
+
+Because the swap happens after the page loads, the configured Enfold logo can flash briefly before the random one replaces it. That is the tradeoff that keeps the swap working behind a full-page cache.
+
+## Book a Tour
+
+The box is meant for an Enfold sidebar (utahgeology.com and the same theme elsewhere). Every part of it is configurable:
+
+| Field | Default |
+| --- | --- |
+| Image | none |
+| Image description | the text stored on the attachment |
+| Title | Book a Tour |
+| Short text | empty |
+| Price | empty |
+| Duration | empty |
+| Button text | Book a Tour |
+| Button URL | `https://tours.utahgeology.com/` |
+| FareHarbor Book Now URL | empty |
+| Tours | none |
+| Color scheme | Light |
+
+Price and duration are shown on one line, for example `From $79 · 6 hours`. Leave either one blank and only the other is shown.
+
+If the FareHarbor field has a URL, the main button goes there instead of the button URL. Paste the booking-page link only. The widget does not load FareHarbor’s script, and it does not call any third-party service.
+
+Tours are optional. Each row is a name, a link, and an optional price and duration. The main button stays under the list. In the widget form, use **Add tour**. In the shortcode, separate tours with semicolons and fields with pipes:
+
+```
+[book_a_tour title="Book a Tour" text="Small groups in the canyon." price="From $79" duration="Half day or full day" image="123" tours="Zion Narrows|https://tours.utahgeology.com/narrows/|$189|6 hours; Canyon Overlook|https://tours.utahgeology.com/overlook/|$79|2 hours"]
+```
+
+`image` is a Media Library attachment ID. `image_url` can be used instead when the picture is not in the library. `theme` is `light`, `dark`, or `auto`.
+
+The block is **Book a Tour** in the widget category. The editor preview is the same PHP markup as the widget and the shortcode.
+
+The stylesheet is self-contained, uses the theme font, and is sized for a narrow sidebar. The button and tour rows are real links with visible keyboard focus. There is no external JavaScript.
+
+## Combo Posts
+
+Appearance → Widgets → **Combo Posts**. Tabs: Popular, Recent, Comments, Tags. Any tab can be hidden. The color scheme is Light, Dark, or Match the visitor’s system. Light matches a typical Enfold sidebar. Dark is a full second palette, not a faint gray shift. Auto follows `prefers-color-scheme`.
+
+### The count includes sticky posts
+
+**Number of entries is the total.** On Recent, sticky posts are pinned first and use up slots.
+
+If the number is 5 and two posts are sticky, the list is those two pinned posts plus the three newest other posts. It is not two extra posts on top of five.
+
+Enfold’s Combo widget uses a normal post query, and WordPress prepends stickies without reducing `posts_per_page`. This widget does not. Popular is also capped at the same number. Stickies are not forced to the top of Popular; that tab is ordered by comment count. Comments use the same number. Tags have their own maximum.
+
+### Tag cloud
+
+Tags are pills. Size and weight move in three small steps, so a popular tag is not a giant and a rare tag is not tiny. Set the maximum (default 24) and sort by popularity or name.
+
+### Feeds from static sites
+
+The widget can read one or more public `http` or `https` feeds, one URL per line. RSS, Atom, and the JSON format below are all accepted. Results are stored in transients (default 60 minutes, minimum 5). A feed that fails, times out, or returns junk is skipped. The WordPress lists still render.
+
+Turn on **Merge feeds into Recent, comments, and tags** to mix those items into Recent by date, after the pinned stickies, and to fold their comments and tags into those tabs. When a row comes from another site, and the list actually mixes sources, a small source label is shown. The label is the feed title when it has one, otherwise the hostname (`pages.gatheredin.one`, `pages.zion-nation.com`, `tours.utahgeology.com`).
+
+Feed requests use `wp_safe_remote_get`, so private and local addresses are not requested. Nothing is sent to an analytics service.
+
+While this plugin is active, public post JSON from `/wp-json/wp/v2/posts` includes an `ee_combo` object with `comment_count`, `sticky`, and tag names. That is what the static embed uses to sort a WordPress site’s popular posts. It exposes only counts and names that are already public.
+
+### JSON feed
+
+```json
+{
+  "title": "Gathered In",
+  "home": "https://pages.gatheredin.one",
+  "items": [
+    {
+      "title": "Night sky above the Kolob terrace",
+      "url": "https://pages.gatheredin.one/kolob-night/",
+      "date": "2026-11-20T02:00:00Z",
+      "excerpt": "A short walk away from the lamps.",
+      "image": "https://pages.gatheredin.one/images/kolob.jpg",
+      "tags": ["night", "kolob"],
+      "comment_count": 2,
+      "sticky": false
+    }
+  ],
+  "comments": [
+    {
+      "author": "Mara",
+      "text": "Thank you for the plain version.",
+      "post_title": "Night sky above the Kolob terrace",
+      "post_url": "https://pages.gatheredin.one/kolob-night/",
+      "date": "2026-11-21T12:00:00Z"
+    }
+  ],
+  "tags": [
+    { "name": "kolob", "url": "https://pages.gatheredin.one/tags/kolob/", "count": 3 }
+  ]
+}
+```
+
+A bare JSON array of items is also accepted. `date` may be ISO-8601 or a Unix timestamp. `sticky: true` pins the item on Recent, and it still counts toward the total. If `tags` is omitted, tag counts are taken from the items. `title` on the feed becomes the source label.
+
+`widgets/combo-posts/static/generate-feed.js` builds that file from a folder of HTML pages. It reads the `<h1>` or `<title>`, a canonical URL, the description (or the first paragraph), `og:image`, repeatable `article:tag` meta, and `article:published_time` or `<time datetime>`. Skip a page with `<meta name="ee-feed" content="skip">` or `noindex`.
+
+```
+node widgets/combo-posts/static/generate-feed.js \
+  --dir ./posts \
+  --out ./feed.json \
+  --site "Gathered In" \
+  --home https://pages.gatheredin.one
+```
+
+Serve `feed.json` from the same host as the page, or from a host that sends CORS headers for the page’s origin. No account or external service is required.
+
+### Static embed
+
+`widgets/combo-posts/static/combo-posts.js` and `combo-posts.css` have no dependencies. On a plain HTML page:
+
+```html
+<link rel="stylesheet" href="combo-posts.css">
+<div class="ee-combo"
+     data-count="5"
+     data-tabs="recent,popular,comments,tags"
+     data-tag-count="24"
+     data-tag-sort="count"
+     data-theme="light"
+     data-feeds="https://pages.gatheredin.one/feed.json, https://tours.utahgeology.com/feed.json"
+     data-wp="https://utahgeology.com"></div>
+<script src="combo-posts.js"></script>
+```
+
+- `data-count` is the total, including pinned posts.
+- `data-tabs` chooses and orders tabs.
+- `data-tag-sort` is `count` or `name`.
+- `data-theme` is `light`, `dark`, or `auto`.
+- `data-feeds` is one or more JSON, RSS, or Atom URLs, separated by spaces or commas.
+- `data-wp` is optional. The script reads `/wp-json/wp/v2/posts` (sticky and not), `/wp-json/wp/v2/comments`, and `/wp-json/wp/v2/tags`. Sticky posts from that API are pinned on Recent and count toward `data-count`.
+
+A feed that fails is skipped. If every request fails, the box says it could not load posts.
+
+Open the demo over HTTP, not `file://`, so `fetch` can read the sample JSON. From the plugin directory run `php -S 127.0.0.1:8766` and visit `http://127.0.0.1:8766/widgets/combo-posts/static/demo.html`. Serve the plugin root so the booking card can load its stylesheet; the combo script and stylesheet themselves have no other files they depend on. The page shows the booking box and the combo widget in a sidebar, plus a dark-theme copy. The sample feeds stand in for pages.gatheredin.one, tours.utahgeology.com, and pages.zion-nation.com.
+
+Tabs are buttons. Arrow keys, Home, and End move between them. Thumbnails are decorative because the post title is the link text.
 
 ## Requirements
 
-- WordPress with the [Enfold theme](https://kriesi.at/themes/enfold/) active (targets Enfold's standard logo markup — `<span class="logo avia-standard-logo">`).
-- At least 2 images uploaded (or uploadable) to the WordPress Media Library.
+- WordPress 5.8 or newer, PHP 7.4 or newer.
+- The rotating logo looks for Enfold’s standard markup: `<span class="logo avia-standard-logo">`.
+- At least two Media Library images before the logo starts rotating.
+- The widgets do not require Enfold. They are styled to sit in an Enfold sidebar.
 
 ## Installation
 
-1. Download this repository as a ZIP:
-   - On GitHub, click **Code → Download ZIP**, or
-   - Clone it and zip the folder yourself: the ZIP must contain the plugin files at its root (`enfold-rotating-header-logo.php`, `assets/`, etc.) — if GitHub's "Download ZIP" wraps everything in an extra top-level folder, re-zip so `enfold-rotating-header-logo.php` is at the top level of the archive, or just upload the extra-wrapped zip — WordPress handles either.
-2. In your WordPress admin, go to **Plugins → Add New → Upload Plugin**.
-3. Choose the ZIP file and click **Install Now**.
-4. Click **Activate**.
-5. Go to **Settings → Rotating Logo** (or click **Settings** on the plugin's row on the Plugins page).
-6. Use **Select Image** on at least 2 of the 5 slots to pick logo images from your Media Library.
-7. Click **Save Changes**.
+1. Download this repository as a ZIP. The plugin file can sit at the top of the ZIP or inside one folder. WordPress accepts either.
+2. Plugins → Add New → Upload Plugin → Install Now → Activate.
+3. Settings → Enfold Extras, or the Settings link on the Plugins row.
+4. Choose at least two logos and save.
+5. The two widgets are on by default. Place them under Appearance → Widgets, or turn them off on the settings screen.
 
-That's it — reload the front end of your site a few times (or open in a private/incognito window to avoid browser caching of the page itself) to see the logo change.
+Reload the front of the site a few times (a private window avoids a cached copy of the page itself) to see the logo change.
 
-## Updating the logo set later
+## Updating the logo set
 
-Go back to **Settings → Rotating Logo** at any time, change any of the 5 slots (use **Remove** to clear a slot), and save. No code editing required.
+Settings → Enfold Extras. Change any slot, use Remove to clear one, and save.
 
-## Updating the plugin code itself
+## Updating the plugin
 
-Two ways to get code changes from this repo onto your live site, in order of convenience:
+The main file is still `enfold-rotating-header-logo.php`, and the settings page slug is still `enfold-rotating-header-logo`. Replacing the plugin files keeps the saved logos and the new widget settings.
 
-### Option A: Automatic, via the "Git Updater" plugin (recommended)
+### Option A: Git Updater
 
-1. Install the free [Git Updater](https://github.com/afragen/git-updater) plugin on your WordPress site (download its ZIP from that repo and install the same way as any other plugin, or see its own install docs).
-2. Nothing else to configure — this plugin's header already includes:
-   ```
-   GitHub Plugin URI: lance-weaver/Enfold-rotating-header-logo
-   GitHub Branch: master
-   ```
-   Git Updater reads this automatically since the repo is public (no token needed).
-3. To ship a new version: bump the `Version:` number in `enfold-rotating-header-logo.php`, commit, push to `master`, then create a matching GitHub Release/tag (e.g. `v1.2`) — either via the GitHub website ("Releases" → "Draft a new release") or the CLI: `git tag v1.2 && git push --tags && gh release create v1.2 --generate-notes`.
-4. WordPress's normal Plugins page will then show the standard "update available" notice, and clicking **Update Now** pulls the new release from GitHub automatically.
+The plugin header still has:
 
-### Option B: Manual re-upload (always works, no extra plugin)
+```
+GitHub Plugin URI: lance-weaver/Enfold-rotating-header-logo
+GitHub Branch: master
+```
 
-1. Make your changes, commit and push to GitHub as usual.
-2. Download the repo as a ZIP (Code → Download ZIP, or package it yourself as described in Installation above).
-3. WordPress admin → Plugins → Add New → Upload Plugin → choose the ZIP.
-4. WordPress will detect the plugin is already installed and offer **"Replace current with uploaded"** — confirm it.
-5. This replaces only the plugin's files. All settings (selected logos, etc.) live in the WordPress database (`wp_options` table), completely separate from the plugin files, so nothing is lost by replacing the code this way.
+Install [Git Updater](https://github.com/afragen/git-updater). To ship a release, bump `Version` in `enfold-rotating-header-logo.php`, push to `master`, and publish a matching tag such as `v1.2`.
+
+### Option B: Upload a new ZIP
+
+Plugins → Add New → Upload Plugin. WordPress offers **Replace current with uploaded**. That replaces files only. Options live in `wp_options`.
+
+## Development checks
+
+```
+php -l enfold-rotating-header-logo.php
+php tests/run-tests.php
+php tests/render-book-tour.php
+node tests/js-logic.test.js
+```
+
+`tests/run-tests.php` checks the sticky total (2 stickies and a count of 5 returns 2 + 3), the tag steps, and JSON, RSS, and Atom parsing. No database is required.
 
 ## Uninstalling
 
-Deactivating or deleting the plugin removes the random-swap behavior immediately; Enfold's normally configured logo (set in Enfold's own Theme Options) will display as usual. The plugin does not modify any Enfold theme settings.
+Deactivating or deleting the plugin stops the logo swap immediately. Enfold’s own logo, from Enfold Theme Options, is left as it was. The plugin does not change those theme settings. Saved options remain in the database until you delete them.
 
 ## License
 
-GPLv2 or later, consistent with the WordPress plugin ecosystem.
+GPLv2 or later.
