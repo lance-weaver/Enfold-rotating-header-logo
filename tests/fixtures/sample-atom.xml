@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+	<title>Zion Nation</title>
+	<link rel="alternate" href="https://pages.zion-nation.com/" />
+	<entry>
+		<title>Saturday morning in town</title>
+		<link rel="alternate" href="https://pages.zion-nation.com/saturday/" />
+		<published>2026-10-01T16:00:00Z</published>
+		<summary>The market sets up before the canyon road fills.</summary>
+		<category term="town" />
+	</entry>
+</feed>

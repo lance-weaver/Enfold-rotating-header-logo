@@ -1,0 +1,49 @@
+{
+  "title": "Utah Geology Tours",
+  "home": "https://tours.utahgeology.com",
+  "items": [
+    {
+      "title": "Narrows day route, told by the walls",
+      "url": "https://tours.utahgeology.com/narrows/",
+      "date": "2026-11-28T15:00:00Z",
+      "excerpt": "The river does the walking. The sandstone explains itself.",
+      "image": "media/narrows.svg",
+      "tags": ["narrows", "water"],
+      "comment_count": 7
+    },
+    {
+      "title": "Canyon Overlook at first light",
+      "url": "https://tours.utahgeology.com/overlook/",
+      "date": "2026-09-14T13:00:00Z",
+      "excerpt": "A short trail, a long view, and the east wall turning pink.",
+      "image": "media/overlook.svg",
+      "tags": ["overlook"],
+      "comment_count": 4,
+      "sticky": true
+    },
+    {
+      "title": "Lava Point, slowly",
+      "url": "https://tours.utahgeology.com/lava-point/",
+      "date": "2026-07-01T17:00:00Z",
+      "excerpt": "Basalt underfoot and the canyon system laid out below.",
+      "image": "media/winter.svg",
+      "tags": ["basalt"],
+      "comment_count": 0
+    }
+  ],
+  "comments": [
+    {
+      "author": "Chris",
+      "text": "The overlook timing was exactly right.",
+      "post_title": "Canyon Overlook at first light",
+      "post_url": "https://tours.utahgeology.com/overlook/",
+      "date": "2026-09-16T12:00:00Z"
+    }
+  ],
+  "tags": [
+    { "name": "narrows", "url": "https://tours.utahgeology.com/tags/narrows/", "count": 6 },
+    { "name": "water", "url": "https://tours.utahgeology.com/tags/water/", "count": 4 },
+    { "name": "overlook", "url": "https://tours.utahgeology.com/tags/overlook/", "count": 3 },
+    { "name": "basalt", "url": "https://tours.utahgeology.com/tags/basalt/", "count": 1 }
+  ]
+}

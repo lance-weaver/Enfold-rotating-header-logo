@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Combo Posts static demo</title>
+	<link rel="stylesheet" href="combo-posts.css">
+	<link rel="stylesheet" href="../../book-a-tour/assets/book-a-tour.css">
+	<style>
+		:root { color-scheme: light; }
+		body {
+			margin: 0;
+			background: #f7f4ef;
+			color: #2b2926;
+			font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+		}
+		.demo-top {
+			background: #fff;
+			border-bottom: 1px solid #e6e0d8;
+		}
+		.demo-top inner, .demo-top .inner, .wrap {
+			max-width: 1040px;
+			margin: 0 auto;
+			padding: 0 20px;
+		}
+		.demo-top .inner {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			padding-top: 16px;
+			padding-bottom: 16px;
+		}
+		.brand { font-weight: 700; letter-spacing: 0.01em; }
+		.demo-note { color: #5e5852; font-family: "Segoe UI", sans-serif; font-size: 13px; }
+		.wrap { padding-top: 28px; padding-bottom: 48px; }
+		.layout {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 300px;
+			gap: 36px;
+			align-items: start;
+		}
+		article h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }
+		article .byline { color: #5e5852; font-family: "Segoe UI", sans-serif; font-size: 14px; margin-bottom: 16px; }
+		article p { font-size: 1.05rem; line-height: 1.6; }
+		.widget { margin: 0 0 28px; }
+		.widgettitle {
+			margin: 0 0 10px;
+			padding-bottom: 8px;
+			border-bottom: 1px solid #e5e5e5;
+			font-family: "Segoe UI", sans-serif;
+			font-size: 1.05rem;
+			font-weight: 700;
+		}
+		.snippet, .dark-panel {
+			margin-top: 36px;
+			font-family: "Segoe UI", sans-serif;
+		}
+		pre {
+			overflow: auto;
+			padding: 14px 16px;
+			background: #fff;
+			border: 1px solid #e6e0d8;
+			border-radius: 10px;
+			font-size: 13px;
+			line-height: 1.45;
+		}
+		.dark-panel {
+			padding: 20px;
+			background: #1c1917;
+			color: #f5f2ee;
+			border-radius: 14px;
+		}
+		.dark-panel h2 { margin: 0 0 12px; font-size: 1.1rem; }
+		@media (max-width: 800px) {
+			.layout { grid-template-columns: 1fr; }
+		}
+	</style>
+</head>
+<body>
+	<header class="demo-top">
+		<div class="inner">
+			<div class="brand">Field notes</div>
+			<div class="demo-note">Local demo of the static embed. Sample posts only.</div>
+		</div>
+	</header>
+	<div class="wrap">
+		<div class="layout">
+			<main>
+				<article>
+					<h1>A sidebar that works on a plain HTML page</h1>
+					<p class="byline">The same Combo Posts tabs the WordPress widget renders, filled from JSON feeds.</p>
+					<p>This page does not use WordPress. The script reads three sample feeds — Gathered In, Utah Geology Tours, and Zion Nation — and builds the tabs in the sidebar. Recent pins the two sticky posts and still stops at five. Popular is ordered by comment count, so the list is different.</p>
+					<p>On a real static site, point <code>data-feeds</code> at your generated <code>feed.json</code>. Add <code>data-wp</code> when you also want posts from a WordPress site’s REST API.</p>
+				</article>
+				<section class="snippet">
+					<h2>Embed</h2>
+					<pre><code>&lt;link rel="stylesheet" href="combo-posts.css"&gt;
+&lt;div class="ee-combo"
+     data-count="5"
+     data-tabs="recent,popular,comments,tags"
+     data-tag-count="24"
+     data-tag-sort="count"
+     data-theme="light"
+     data-feeds="https://pages.gatheredin.one/feed.json, https://tours.utahgeology.com/feed.json"&gt;
+&lt;/div&gt;
+&lt;script src="combo-posts.js"&gt;&lt;/script&gt;</code></pre>
+				</section>
+			</main>
+			<aside class="demo-sidebar">
+				<section class="widget">
+					<aside class="ee-book-tour" data-theme="light" aria-labelledby="demo-book-title">
+						<div class="ee-book-tour__media">
+							<img src="media/canyon.svg" alt="Sunlit sandstone canyon" width="800" height="500">
+						</div>
+						<div class="ee-book-tour__body">
+							<h3 class="ee-book-tour__title" id="demo-book-title">Book a Tour</h3>
+							<div class="ee-book-tour__text">
+								<p>Small groups, a working geologist, and a day in the canyon. You leave knowing which rock you were standing on.</p>
+							</div>
+							<p class="ee-book-tour__meta">From $79 · Half day or full day</p>
+							<ul class="ee-book-tour__tours">
+								<li>
+									<a class="ee-book-tour__tour" href="https://tours.utahgeology.com/narrows/">
+										<span class="ee-book-tour__tour-name">Zion Narrows</span>
+										<span class="ee-book-tour__tour-meta">$189 · 6 hours</span>
+									</a>
+								</li>
+								<li>
+									<a class="ee-book-tour__tour" href="https://tours.utahgeology.com/overlook/">
+										<span class="ee-book-tour__tour-name">Canyon Overlook</span>
+										<span class="ee-book-tour__tour-meta">$79 · 2 hours</span>
+									</a>
+								</li>
+							</ul>
+							<a class="ee-book-tour__button" href="https://tours.utahgeology.com/">Book a Tour</a>
+						</div>
+					</aside>
+				</section>
+				<section class="widget">
+					<h2 class="widgettitle">From the field</h2>
+					<div
+						class="ee-combo"
+						data-count="5"
+						data-tabs="recent,popular,comments,tags"
+						data-tag-count="16"
+						data-tag-sort="count"
+						data-theme="light"
+						data-feeds="sample-gathered.json sample-tours.json sample-zion.json"
+					></div>
+				</section>
+			</aside>
+		</div>
+		<section class="dark-panel" aria-label="Dark theme preview">
+			<h2>Dark theme</h2>
+			<div
+				class="ee-combo"
+				data-count="5"
+				data-tabs="popular,tags"
+				data-tag-count="12"
+				data-tag-sort="name"
+				data-theme="dark"
+				data-feeds="sample-gathered.json sample-tours.json sample-zion.json"
+			></div>
+		</section>
+	</div>
+	<script src="combo-posts.js"></script>
+</body>
+</html>

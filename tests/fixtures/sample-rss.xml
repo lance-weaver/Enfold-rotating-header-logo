@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+	<channel>
+		<title>Utah Geology Tours</title>
+		<link>https://tours.utahgeology.com/</link>
+		<item>
+			<title>Narrows day route</title>
+			<link>https://tours.utahgeology.com/narrows/</link>
+			<pubDate>Sat, 28 Nov 2026 15:00:00 GMT</pubDate>
+			<description><![CDATA[<p>Walls close in and the river does the talking.</p>]]></description>
+			<category>narrows</category>
+			<category>water</category>
+			<media:thumbnail url="https://tours.utahgeology.com/images/narrows.jpg" />
+		</item>
+	</channel>
+</rss>

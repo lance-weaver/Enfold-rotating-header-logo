@@ -1,10 +1,13 @@
 <?php
 /*
-Plugin Name: Enfold Rotating Header Logo
-Description: Randomly swaps the Enfold theme's header logo between a set of 2-5 images on every page load, entirely client-side so it works even with full-page caching enabled. No theme/child theme edits required.
+Plugin Name: Enfold Extras
+Description: Rotates the Enfold header logo between 2-5 images on each page load, and adds optional Book a Tour and Combo Posts widgets. Logo swapping stays in the browser, so full-page caching still works. No theme edits required.
 Author: Lance Weaver
-Version: 1.1
+Version: 1.2
+Requires at least: 5.8
+Requires PHP: 7.4
 License: GPLv2
+Text Domain: enfold-rotating-header-logo
 GitHub Plugin URI: lance-weaver/Enfold-rotating-header-logo
 GitHub Branch: master
 */
@@ -17,7 +20,9 @@ define( 'RLE_OPTION_KEY', 'rle_logo_ids' );
 define( 'RLE_ERROR_OPTION_KEY', 'rle_last_error' );
 define( 'RLE_MAX_LOGOS', 5 );
 define( 'RLE_MIN_LOGOS', 2 );
-define( 'RLE_VERSION', '1.1' );
+define( 'RLE_VERSION', '1.2' );
+define( 'RLE_PLUGIN_FILE', __FILE__ );
+define( 'RLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RLE_SETTINGS_SLUG', 'enfold-rotating-header-logo' );
 define( 'RLE_GITHUB_REPO_URL', 'https://github.com/lance-weaver/Enfold-rotating-header-logo' );
 
@@ -38,8 +43,8 @@ function rle_plugin_action_links( $links ) {
 add_action( 'admin_menu', 'rle_add_settings_page' );
 function rle_add_settings_page() {
 	add_options_page(
-		'Rotating Logo',
-		'Rotating Logo',
+		'Enfold Extras',
+		'Enfold Extras',
 		'manage_options',
 		RLE_SETTINGS_SLUG,
 		'rle_render_settings_page'
@@ -52,6 +57,11 @@ function rle_register_settings() {
 		'type'              => 'array',
 		'sanitize_callback' => 'rle_sanitize_logo_ids',
 		'default'           => array(),
+	) );
+	register_setting( 'rle_settings_group', 'ee_active_modules', array(
+		'type'              => 'array',
+		'sanitize_callback' => 'ee_sanitize_modules',
+		'default'           => ee_default_modules(),
 	) );
 }
 
@@ -105,21 +115,23 @@ function rle_render_settings_page() {
 	$logo_ids   = get_option( RLE_OPTION_KEY, array() );
 	$logo_count = is_array( $logo_ids ) ? count( array_filter( $logo_ids ) ) : 0;
 	$last_error = get_option( RLE_ERROR_OPTION_KEY, false );
+	$modules    = ee_active_modules();
 	?>
 	<div class="wrap">
-		<h1>Rotating Logo</h1>
+		<h1>Enfold Extras</h1>
 
 		<div class="notice notice-info" style="padding:12px 16px;">
 			<p>
-				<strong>Enfold Rotating Header Logo</strong> v<?php echo esc_html( RLE_VERSION ); ?> —
-				created by <strong>Lance Weaver</strong>. Source code, install/update instructions, and
+				<strong>Enfold Extras</strong> v<?php echo esc_html( RLE_VERSION ); ?> —
+				created by <strong>Lance Weaver</strong>. It rotates the header logo and, when you turn them on
+				below, adds a Book a Tour box and a Combo Posts widget. Source code, install/update instructions, and
 				issue tracking live on GitHub:
 				<a href="<?php echo esc_url( RLE_GITHUB_REPO_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( RLE_GITHUB_REPO_URL ); ?></a>
 			</p>
 			<p>
 				<strong>To update this plugin:</strong> push your changes to the GitHub repo above, bump the
 				<code>Version</code> number in the plugin header, and publish a matching GitHub Release/tag
-				(e.g. <code>v1.2</code>). If the <a href="https://github.com/afragen/git-updater" target="_blank" rel="noopener noreferrer">Git Updater</a>
+				(e.g. <code>v1.3</code>). If the <a href="https://github.com/afragen/git-updater" target="_blank" rel="noopener noreferrer">Git Updater</a>
 				plugin is installed, WordPress's normal "update available" notice on the Plugins page will pick
 				it up automatically. Otherwise, just download the latest code as a ZIP from the repo page and
 				re-upload it via <em>Plugins → Add New → Upload Plugin</em> — WordPress will offer to
@@ -147,6 +159,8 @@ function rle_render_settings_page() {
 				</form>
 			</div>
 		<?php endif; ?>
+
+		<h2>Rotating logo</h2>
 
 		<p>
 			<?php if ( $logo_count >= RLE_MIN_LOGOS ) : ?>
@@ -183,6 +197,20 @@ function rle_render_settings_page() {
 					<?php endfor; ?>
 				</tbody>
 			</table>
+
+			<h2><?php esc_html_e( 'Widgets', 'enfold-rotating-header-logo' ); ?></h2>
+			<p><?php esc_html_e( 'Each widget can be switched off on its own. Logo rotation above keeps working either way. A widget that is off is removed from Appearance → Widgets, and its shortcode or block renders nothing.', 'enfold-rotating-header-logo' ); ?></p>
+			<fieldset>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Widgets', 'enfold-rotating-header-logo' ); ?></legend>
+				<?php foreach ( ee_module_catalog() as $module_key => $module ) : ?>
+					<label style="display:block;margin:0 0 10px;">
+						<input type="hidden" name="ee_active_modules[<?php echo esc_attr( $module_key ); ?>]" value="0" />
+						<input type="checkbox" name="ee_active_modules[<?php echo esc_attr( $module_key ); ?>]" value="1" <?php checked( ! empty( $modules[ $module_key ] ) ); ?> />
+						<strong><?php echo esc_html( $module['label'] ); ?></strong>
+						— <?php echo esc_html( $module['description'] ); ?>
+					</label>
+				<?php endforeach; ?>
+			</fieldset>
 
 			<?php submit_button( 'Save Changes' ); ?>
 		</form>
@@ -254,3 +282,93 @@ function rle_enqueue_front_end() {
 		return; // Fall back to Enfold's own configured logo.
 	}
 }
+
+
+// ── Widgets (Book a Tour, Combo Posts). Logo rotation above is unchanged. ──
+
+add_action( 'init', 'ee_load_textdomain' );
+function ee_load_textdomain() {
+	load_plugin_textdomain( 'enfold-rotating-header-logo', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+
+/**
+ * Widgets that can be switched off from the settings screen.
+ *
+ * @return array
+ */
+function ee_module_catalog() {
+	return array(
+		'book_a_tour' => array(
+			'label'       => __( 'Book a Tour', 'enfold-rotating-header-logo' ),
+			'description' => __( 'Sidebar booking box, plus the [book_a_tour] shortcode and a Book a Tour block.', 'enfold-rotating-header-logo' ),
+		),
+		'combo_posts' => array(
+			'label'       => __( 'Combo Posts', 'enfold-rotating-header-logo' ),
+			'description' => __( 'Popular, recent, comments, and tags. Sticky posts count toward the total, and static-site feeds can be merged in.', 'enfold-rotating-header-logo' ),
+		),
+	);
+}
+
+/**
+ * Both widgets start on, until someone saves the settings screen.
+ *
+ * @return array
+ */
+function ee_default_modules() {
+	return array(
+		'book_a_tour' => 1,
+		'combo_posts' => 1,
+	);
+}
+
+/**
+ * Saved module switches, with defaults when the option has never been saved.
+ *
+ * @return array
+ */
+function ee_active_modules() {
+	$stored = get_option( 'ee_active_modules', null );
+	if ( ! is_array( $stored ) ) {
+		return ee_default_modules();
+	}
+	$active = array();
+	foreach ( ee_module_catalog() as $key => $module ) {
+		unset( $module );
+		$active[ $key ] = empty( $stored[ $key ] ) ? 0 : 1;
+	}
+	return $active;
+}
+
+/**
+ * Whether a widget module should register itself.
+ *
+ * @param string $key Module key.
+ * @return bool
+ */
+function ee_module_enabled( $key ) {
+	$modules = ee_active_modules();
+	return ! empty( $modules[ $key ] );
+}
+
+/**
+ * Sanitize the module checkboxes. Requires manage_options.
+ *
+ * @param mixed $input Submitted values.
+ * @return array
+ */
+function ee_sanitize_modules( $input ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		$existing = get_option( 'ee_active_modules', null );
+		return is_array( $existing ) ? $existing : ee_default_modules();
+	}
+	$input  = is_array( $input ) ? $input : array();
+	$active = array();
+	foreach ( ee_module_catalog() as $key => $module ) {
+		unset( $module );
+		$active[ $key ] = ( isset( $input[ $key ] ) && '1' === (string) $input[ $key ] ) ? 1 : 0;
+	}
+	return $active;
+}
+
+require_once RLE_PLUGIN_DIR . 'widgets/book-a-tour/book-a-tour.php';
+require_once RLE_PLUGIN_DIR . 'widgets/combo-posts/combo-posts.php';
