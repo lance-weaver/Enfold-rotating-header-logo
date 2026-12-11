@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name: Enfold Extras
+Plugin Name: Lances Rotating Logo Plugin
 Description: Rotates the Enfold header logo between 2-5 images on each page load, and adds optional Book a Tour and Combo Posts widgets. Logo swapping stays in the browser, so full-page caching still works. No theme edits required.
 Author: Lance Weaver
-Version: 1.2
+Version: 1.2.1
 Requires at least: 5.8
 Requires PHP: 7.4
 License: GPLv2
@@ -20,7 +20,7 @@ define( 'RLE_OPTION_KEY', 'rle_logo_ids' );
 define( 'RLE_ERROR_OPTION_KEY', 'rle_last_error' );
 define( 'RLE_MAX_LOGOS', 5 );
 define( 'RLE_MIN_LOGOS', 2 );
-define( 'RLE_VERSION', '1.2' );
+define( 'RLE_VERSION', '1.2.1' );
 define( 'RLE_PLUGIN_FILE', __FILE__ );
 define( 'RLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RLE_SETTINGS_SLUG', 'enfold-rotating-header-logo' );
